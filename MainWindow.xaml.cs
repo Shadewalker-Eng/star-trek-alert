@@ -10,6 +10,9 @@ using Windows.Foundation;
 using Windows.UI;
 using Microsoft.UI.Xaml.Media.Imaging;
 using Windows.Graphics;
+using Windows.Media.Core;
+using Windows.Media.Playback;
+using Windows.Storage.Streams;
 
 namespace StarTrekAlert;
 
@@ -18,6 +21,11 @@ public sealed partial class MainWindow : Window
     public MainWindow()
     {
         InitializeComponent();
+        Closed += (_, _) =>
+        {
+            StopAlertSound();
+            alertPlayer?.Dispose();
+        };
         AppWindow.Resize(new SizeInt32(515, 565));
         var titleBar = AppWindow.TitleBar;
         if (ExtractIconEx(Environment.ProcessPath!, 0, nint.Zero, out windowIcon, 1) == 1 && windowIcon != nint.Zero)
@@ -40,6 +48,9 @@ public sealed partial class MainWindow : Window
 
     private Button? activeButton;
     private nint windowIcon;
+    private MediaPlayer? alertPlayer;
+    private MediaSource? alertSource;
+    private IRandomAccessStream? alertStream;
 
     [DllImport("shell32.dll", EntryPoint = "ExtractIconExW", CharSet = CharSet.Unicode)]
     private static extern uint ExtractIconEx(string file, int index, nint largeIcon, out nint smallIcon, uint count);
@@ -48,7 +59,51 @@ public sealed partial class MainWindow : Window
     [return: MarshalAs(UnmanagedType.Bool)]
     private static extern bool DestroyIcon(nint icon);
 
-    private void AlertClicked(object sender, RoutedEventArgs args) => SelectAlert((Button)sender);
+    private void AlertClicked(object sender, RoutedEventArgs args)
+    {
+        var button = (Button)sender;
+        SelectAlert(button);
+
+        string sound = button == RedButton ? "voy_redalert.mp3"
+            : button == YellowButton ? "alert16.mp3"
+            : "computer_work_beep.mp3";
+        PlayAlertSound(sound);
+    }
+
+    private void SelfDestructClicked(object sender, RoutedEventArgs args) =>
+        PlayAlertSound("autodestructsequencearmed_ep.mp3");
+
+    private void PlayAlertSound(string sound)
+    {
+        StopAlertSound();
+        if (alertPlayer is null)
+        {
+            alertPlayer = new MediaPlayer
+            {
+                AutoPlay = false,
+                IsLoopingEnabled = false
+            };
+            alertPlayer.CommandManager.IsEnabled = false;
+        }
+
+        alertStream = typeof(MainWindow).Assembly
+            .GetManifestResourceStream($"StarTrekAlert.Assets.{sound}")!
+            .AsRandomAccessStream();
+        alertSource = MediaSource.CreateFromStream(alertStream, "audio/mpeg");
+        alertPlayer.Source = alertSource;
+        alertPlayer.Play();
+    }
+
+    private void StopAlertSound()
+    {
+        if (alertPlayer is null) return;
+
+        alertPlayer.Source = null;
+        alertSource?.Dispose();
+        alertStream?.Dispose();
+        alertSource = null;
+        alertStream = null;
+    }
 
     private void SelectAlert(Button button)
     {

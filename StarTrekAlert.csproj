@@ -14,6 +14,10 @@
   <ItemGroup>
     <PackageReference Include="Microsoft.WindowsAppSDK" Version="1.8.260921001" />
     <EmbeddedResource Include="Assets\*.gif" />
+    <EmbeddedResource Include="Assets\voy_redalert.mp3" />
+    <EmbeddedResource Include="Assets\alert16.mp3" />
+    <EmbeddedResource Include="Assets\computer_work_beep.mp3" />
+    <EmbeddedResource Include="Assets\autodestructsequencearmed_ep.mp3" />
   </ItemGroup>
 </Project>
 

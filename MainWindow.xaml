@@ -29,12 +29,44 @@
                 <ColumnDefinition Width="3*" />
                 <ColumnDefinition Width="2*" />
                 <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="Auto" />
             </Grid.ColumnDefinitions>
             <Border x:Name="HeaderRail" Background="#FFAE6B" CornerRadius="18,0,0,18" Height="16" />
             <Border x:Name="HeaderSegment" Grid.Column="1" Background="#C6ABF2" Height="16" />
             <TextBlock Grid.Column="2" x:Name="StatusText" Foreground="#FFAE6B"
                        FontFamily="Bahnschrift" FontWeight="SemiBold" CharacterSpacing="90"
                        FontSize="12" VerticalAlignment="Center" Margin="4,0,0,0" />
+            <Button Grid.Column="3" Width="116" Height="40" Margin="6,0,0,0"
+                    AutomationProperties.Name="Self Destruct" Click="SelfDestructClicked"
+                    Content="SELF DESTRUCT" FontFamily="Bahnschrift" FontWeight="SemiBold"
+                    FontSize="12" Foreground="White" UseSystemFocusVisuals="True">
+                <Button.Template>
+                    <ControlTemplate TargetType="Button">
+                        <Grid Background="Transparent">
+                            <VisualStateManager.VisualStateGroups>
+                                <VisualStateGroup x:Name="CommonStates">
+                                    <VisualState x:Name="Normal" />
+                                    <VisualState x:Name="PointerOver">
+                                        <VisualState.Setters>
+                                            <Setter Target="ButtonFace.Opacity" Value="0.85" />
+                                        </VisualState.Setters>
+                                    </VisualState>
+                                    <VisualState x:Name="Pressed">
+                                        <VisualState.Setters>
+                                            <Setter Target="ButtonFace.Opacity" Value="0.65" />
+                                        </VisualState.Setters>
+                                    </VisualState>
+                                </VisualStateGroup>
+                            </VisualStateManager.VisualStateGroups>
+                            <Path x:Name="ButtonFace" Stretch="Fill"
+                                  Data="M 11,1 L 105,1 115,11 115,29 105,39 11,39 1,29 1,11 Z"
+                                  Fill="#A92328" Stroke="#FF5344" StrokeThickness="2" />
+                            <ContentPresenter Content="{TemplateBinding Content}"
+                                              HorizontalAlignment="Center" VerticalAlignment="Center" />
+                        </Grid>
+                    </ControlTemplate>
+                </Button.Template>
+            </Button>
         </Grid>
 
         <Grid Grid.Row="1" ColumnSpacing="8">
