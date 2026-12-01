@@ -6,7 +6,7 @@ using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Automation;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Media;
-using Windows.Foundation;
+using Microsoft.UI.Xaml.Media.Animation;
 using Windows.UI;
 using Microsoft.UI.Xaml.Media.Imaging;
 using Windows.Graphics;
@@ -26,7 +26,7 @@ public sealed partial class MainWindow : Window
             StopAlertSound();
             alertPlayer?.Dispose();
         };
-        AppWindow.Resize(new SizeInt32(515, 565));
+        AppWindow.Resize(new SizeInt32(790, 750));
         var titleBar = AppWindow.TitleBar;
         if (ExtractIconEx(Environment.ProcessPath!, 0, nint.Zero, out windowIcon, 1) == 1 && windowIcon != nint.Zero)
         {
@@ -47,6 +47,7 @@ public sealed partial class MainWindow : Window
     }
 
     private Button? activeButton;
+    private bool showingSelfDestruct;
     private nint windowIcon;
     private MediaPlayer? alertPlayer;
     private MediaSource? alertSource;
@@ -70,8 +71,15 @@ public sealed partial class MainWindow : Window
         PlayAlertSound(sound);
     }
 
-    private void SelfDestructClicked(object sender, RoutedEventArgs args) =>
+    private void SelfDestructClicked(object sender, RoutedEventArgs args)
+    {
+        showingSelfDestruct = true;
+        ApplyAlertColors(Color.FromArgb(255, 181, 31, 18));
+        StatusText.Text = "SELF DESTRUCT";
+        Title = "Star Trek Alert | Self Destruct";
+        ShowAlertAnimation("AutoDestruct.gif", "Auto-Destruct countdown");
         PlayAlertSound("autodestructsequencearmed_ep.mp3");
+    }
 
     private void PlayAlertSound(string sound)
     {
@@ -107,59 +115,91 @@ public sealed partial class MainWindow : Window
 
     private void SelectAlert(Button button)
     {
-        if (activeButton == button) return;
+        if (activeButton == button && !showingSelfDestruct) return;
+        showingSelfDestruct = false;
         if (activeButton is not null)
         {
             activeButton.ClearValue(Control.BackgroundProperty);
-            activeButton.ClearValue(Control.ForegroundProperty);
         }
         var accent = ((SolidColorBrush)button.BorderBrush).Color;
-        var dim = Color.FromArgb(255, (byte)(accent.R / 6), (byte)(accent.G / 6), (byte)(accent.B / 6));
-        var illuminated = MakeRail(accent, dim);
-        HeaderRail.Background = illuminated;
-        UpperRail.Background = illuminated;
-        LowerRail.Background = illuminated;
-        HeaderSegment.Background = new SolidColorBrush(dim);
-        MiddleRail.Background = new SolidColorBrush(accent);
-        DisplayFrame.BorderBrush = new SolidColorBrush(dim);
-        button.Background = new SolidColorBrush(accent);
-        button.Foreground = new SolidColorBrush(Microsoft.UI.Colors.Black);
+        ApplyAlertColors(accent);
+        button.Background = new SolidColorBrush(Darken(accent, 0.28));
         activeButton = button;
         string file = button == GreenButton ? "Green.gif"
             : button == YellowButton ? "Yellow.gif"
             : "Red.gif";
 
+        string label = AutomationProperties.GetName(button);
+        StatusText.Text = (string)button.Content;
+        Title = $"Star Trek Alert | {label}";
+        ShowAlertAnimation(file, label);
+    }
+
+    private void ApplyAlertColors(Color accent)
+    {
+        var frame = new SolidColorBrush(Darken(accent, 0.42));
+        var runner = new SolidColorBrush(Darken(accent, 0.29));
+        var dark = new SolidColorBrush(Darken(accent, 0.16));
+        var signal = new SolidColorBrush(Darken(accent, 0.78));
+        UpperRail.Background = dark;
+        MiddleRail.Background = runner;
+        HeaderElbow.Background = frame;
+        HeaderRail.Background = frame;
+        HeaderSegment.Background = runner;
+        HeaderShort.Background = dark;
+        HeaderEnd.Background = runner;
+        HeaderTail.Background = frame;
+        MainElbow.Background = frame;
+        MainRunner.Background = frame;
+        MainShort.Background = runner;
+        MainMid.Background = dark;
+        MainEnd.Background = runner;
+        MainTail.Background = frame;
+        MainSegment.Background = runner;
+        LowerRail.Background = frame;
+        Baseboard.Background = dark;
+        DisplayFrame.BorderBrush = showingSelfDestruct ? signal : runner;
+        HeaderBeacon.Fill = signal;
+        HeaderPulse.Fill = signal;
+        StatusText.Foreground = new SolidColorBrush(Color.FromArgb(255,
+            (byte)(accent.R + (255 - accent.R) * 0.34),
+            (byte)(accent.G + (255 - accent.G) * 0.34),
+            (byte)(accent.B + (255 - accent.B) * 0.34)));
+    }
+
+    private static Color Darken(Color color, double factor) => Color.FromArgb(255,
+        (byte)(color.R * factor), (byte)(color.G * factor), (byte)(color.B * factor));
+
+    private void StartHeaderAnimation(object sender, RoutedEventArgs args)
+    {
+        var root = (FrameworkElement)sender;
+        if (new Windows.UI.ViewManagement.UISettings().AnimationsEnabled)
+        {
+            ((Storyboard)root.Resources["HeaderAnimation"]).Begin();
+        }
+    }
+
+    private void ShowAlertAnimation(string file, string label)
+    {
         if (AlertImage.Source is BitmapImage previous)
         {
             previous.Stop();
         }
 
-        string label = AutomationProperties.GetName(button);
-        StatusText.Text = (string)button.Content;
-        StatusText.Foreground = button.BorderBrush;
         AutomationProperties.SetName(AlertImage, label);
-        Title = $"Star Trek Alert | {label}";
-        using var gif = typeof(MainWindow).Assembly
-            .GetManifestResourceStream($"StarTrekAlert.Assets.{file}")!;
-        using var source = gif.AsRandomAccessStream();
-        var bitmap = new BitmapImage { AutoPlay = true };
-        bitmap.SetSource(source);
-        AlertImage.Source = bitmap;
+        AlertImage.Source = LoadBitmap(file, autoPlay: true);
     }
 
-    private static LinearGradientBrush MakeRail(Color accent, Color dim)
+    private static BitmapImage LoadBitmap(string file, bool autoPlay)
     {
-        var rail = new LinearGradientBrush
-        {
-            StartPoint = new Point(0, 0),
-            EndPoint = new Point(1, 0)
-        };
-        rail.GradientStops.Add(new GradientStop { Offset = 0, Color = dim });
-        rail.GradientStops.Add(new GradientStop { Offset = 0.55, Color = accent });
-        rail.GradientStops.Add(new GradientStop { Offset = 0.7, Color = accent });
-        rail.GradientStops.Add(new GradientStop { Offset = 1, Color = dim });
-        return rail;
+        using var asset = typeof(MainWindow).Assembly
+            .GetManifestResourceStream($"StarTrekAlert.Assets.{file}")!;
+        using var source = asset.AsRandomAccessStream();
+        var bitmap = new BitmapImage { AutoPlay = autoPlay };
+        bitmap.SetSource(source);
+        return bitmap;
     }
+
 }
 
 
