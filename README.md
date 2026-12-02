@@ -2,7 +2,7 @@
 
 A WinUI 3 desktop alert panel for Windows x64, with a Picard-inspired LCARS layout and a Voyager data cascade in the header.
 
-![Star Trek Alert showing Condition Green, Yellow Alert, Red Alert, and the Auto-Destruct countdown](demo.png)
+![Star Trek Alert showing Condition Green, Yellow Alert, Red Alert, and the Auto-Destruct countdown](demo-v1.2.0.png)
 
 ## Run
 
