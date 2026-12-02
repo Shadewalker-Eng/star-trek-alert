@@ -1,12 +1,16 @@
 # Star Trek Alert
 
-A WinUI 3 desktop alert panel for Windows x64. Select **Condition Green**, **Yellow Alert**, or **Red Alert!** to play the corresponding animation and update the LCARS colors.
+A WinUI 3 desktop alert panel for Windows x64, with a Picard-inspired LCARS layout and a Voyager data cascade in the header.
 
-![Star Trek Alert showing green, yellow, and red side by side](demo.png)
+![Star Trek Alert showing Condition Green, Yellow Alert, Red Alert, and the Auto-Destruct countdown](demo.png)
 
 ## Run
 
-Download the Windows x64 executable from Releases and open `StarTrekAlert.exe`. Keep the original filename when moving the app.
+Download `StarTrekAlert.exe` from the [latest Windows x64 release](https://github.com/Shadewalker-Eng/star-trek-alert/releases/latest) and open it. Keep the original filename when moving the app.
+
+- **Condition Green**, **Yellow Alert**, and **Red Alert!** change the frame color and show the corresponding animation.
+- **Self Destruct** turns the frame red and starts the animated countdown. Select any regular alert to return to its display.
+- Each button plays its sound once per press. Press the same button again to replay the sound.
 
 ## Build
 
