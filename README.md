@@ -21,3 +21,7 @@ dotnet publish StarTrekAlert.csproj -c Release -r win-x64 --self-contained true 
 ```
 
 Open `publish\StarTrekAlert.exe`.
+
+## ESP32 Cheap Yellow Display
+
+The [CYD firmware](cyd/README.md) targets the ESP32-2432S028R with an ILI9341 display. It draws the animations live and plays the alert sounds from flash.
