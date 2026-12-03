@@ -54,6 +54,7 @@ TFT_eSPI screen;
 SPIClass touchBus(VSPI);
 XPT2046_Touchscreen touch(TouchSelect);
 int selected = 0;
+bool captionVisible = false;
 uint32_t selectedAt = 0;
 uint32_t lastFrameAt = 0;
 bool touchHeld = false;
@@ -145,6 +146,29 @@ void drawFrame() {
     screen.setTextSize(2);
     screen.setTextColor(TFT_WHITE, TFT_BLACK);
     screen.drawCentreString(alert.message, 210, 112, 1);
+    captionVisible = false;
+}
+
+void updateCaption(uint32_t elapsed) {
+    if (selected == DestructAlert) return;
+    const bool visible = selected == 0 || elapsed % 2400 < 1600;
+    if (visible == captionVisible) return;
+    captionVisible = visible;
+    if (visible) {
+        const Alert& alert = alerts[selected];
+        screen.setTextSize(2);
+        screen.setTextColor(shade(alert, 255), TFT_BLACK);
+        String caption(alert.caption);
+        if (screen.textWidth(caption, 1) > 196) {
+            const int split = caption.lastIndexOf(' ');
+            screen.drawCentreString(caption.substring(0, split), 210, 137, 1);
+            screen.drawCentreString(caption.substring(split + 1), 210, 155, 1);
+        } else {
+            screen.drawCentreString(caption, 210, 146, 1);
+        }
+    } else {
+        screen.fillRect(112, 137, 196, 34, TFT_BLACK);
+    }
 }
 
 void drawAnimation(uint32_t elapsed) {
@@ -155,6 +179,7 @@ void drawAnimation(uint32_t elapsed) {
     const int litSegments = (remaining * 24 + CountdownMs - 1) / CountdownMs;
     const int sweep = (elapsed / 75) % 24;
     screen.startWrite();
+    updateCaption(elapsed);
     for (int segment = 0; segment < 24; ++segment) {
         uint8_t brightness = 24;
         if (destruct) {
@@ -175,9 +200,6 @@ void drawAnimation(uint32_t elapsed) {
                  static_cast<unsigned long>(tenths % 10));
         screen.setTextSize(3);
         screen.drawCentreString(countdown, 210, 138, 1);
-    } else {
-        screen.setTextSize(1);
-        screen.drawCentreString(alert.caption, 210, 146, 1);
     }
     screen.endWrite();
 }
