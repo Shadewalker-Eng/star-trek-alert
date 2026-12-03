@@ -35,16 +35,17 @@ extern const uint8_t destructEnd[] asm("_binary_audio_destruct_pcm_end");
 struct Alert {
     const char* label;
     const char* message;
+    const char* caption;
     uint8_t red, green, blue;
     const uint8_t* soundStart;
     const uint8_t* soundEnd;
 };
 
 const Alert alerts[] = {
-    {"COND GREEN", "CONDITION GREEN", 27, 173, 7, greenStart, greenEnd},
-    {"YELLOW ALERT", "YELLOW ALERT", 198, 162, 5, yellowStart, yellowEnd},
-    {"RED ALERT", "RED ALERT", 220, 15, 16, redStart, redEnd},
-    {"SELF DESTRUCT", "AUTO-DESTRUCT", 238, 53, 36, destructStart, destructEnd},
+    {"COND GREEN", "CONDITION GREEN", "No Fuckery Found", 27, 173, 7, greenStart, greenEnd},
+    {"YELLOW ALERT", "YELLOW ALERT", "Fuckery Possible", 198, 162, 5, yellowStart, yellowEnd},
+    {"RED ALERT", "RED ALERT", "Everything's Fucked", 220, 15, 16, redStart, redEnd},
+    {"SELF DESTRUCT", "AUTO-DESTRUCT", "", 238, 53, 36, destructStart, destructEnd},
 };
 constexpr int AlertCount = sizeof(alerts) / sizeof(alerts[0]);
 constexpr int DestructAlert = AlertCount - 1;
@@ -176,7 +177,7 @@ void drawAnimation(uint32_t elapsed) {
         screen.drawCentreString(countdown, 210, 138, 1);
     } else {
         screen.setTextSize(1);
-        screen.drawCentreString("ALERT STATUS ACTIVE", 210, 146, 1);
+        screen.drawCentreString(alert.caption, 210, 146, 1);
     }
     screen.endWrite();
 }
